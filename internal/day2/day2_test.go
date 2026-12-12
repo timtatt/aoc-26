@@ -44,7 +44,7 @@ func TestRearranging(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.program, func(t *testing.T) {
-			res := rearrangeProgram(tc.program)
+			res, _ := rearrangeProgram(tc.program)
 			assert.Equal(t, tc.expected, res)
 		})
 	}

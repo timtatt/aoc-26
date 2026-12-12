@@ -1,9 +1,7 @@
 package day2
 
 import (
-	"cmp"
 	"math"
-	"slices"
 	"strings"
 )
 
@@ -20,10 +18,7 @@ func Day2Part1(program string) (int, error) {
 func Day2Part2(program string) (int, error) {
 	prog := strings.TrimSpace(program)
 
-	// could totally optimise this to reorder and calculate dist at the same time but can't be fucked
-	optProg := rearrangeProgram(prog)
-
-	res := calculateDistance(optProg)
+	_, res := rearrangeProgram(prog)
 
 	return res, nil
 }
@@ -37,38 +32,58 @@ func calculateDistance(program string) int {
 
 		cmdPos := cmdToPos(cmd)
 
-		if cmdPos <= pos {
-			totalDist += CMD_COUNT
-		}
-
-		if cmdPos != pos {
-			totalDist += float64(cmdPos - pos)
-		}
-
+		totalDist += float64(cmdDist(pos, cmdPos))
 	}
 
 	return int(totalDist)
 }
 
-func rearrangeProgram(program string) string {
-	progRunes := []rune(program)
+func cmdDist(pos, cmdPos int) int {
+	dist := 0
 
-	sortedRunes := slices.SortedFunc(slices.Values(progRunes), func(a, b rune) int {
-		aPos := cmdToPos(a)
-		// set 'r' as the highest
-		if aPos == 0 {
-			aPos = 6
+	if cmdPos <= pos {
+		dist += CMD_COUNT
+	}
+
+	if cmdPos != pos {
+		dist += cmdPos - pos
+	}
+
+	return dist
+
+}
+
+var CMDS = []rune{'r', 'o', 'y', 'g', 'b', 'v'}
+
+func rearrangeProgram(program string) (string, int) {
+
+	cmdCounts := [6]int{0, 0, 0, 0, 0, 0}
+
+	for _, cmd := range program {
+		cmdPos := cmdToPos(cmd)
+		cmdCounts[cmdPos] += 1
+	}
+
+	// we build the rearranged program and total at the same time
+	totalDist := 0
+	lastCmd := 0
+	rearrProg := strings.Builder{}
+
+	// custom order, red goes first
+	for _, idx := range []int{0, 5, 4, 3, 2, 1} {
+		cmd := CMDS[idx]
+		count := cmdCounts[idx]
+
+		for range count {
+			// determine how far we have travelled from the last cmd we placed
+			totalDist += cmdDist(lastCmd, idx)
+
+			lastCmd = idx
+			rearrProg.WriteRune(cmd)
 		}
+	}
 
-		bPos := cmdToPos(b)
-		if bPos == 0 {
-			bPos = 6
-		}
-
-		return cmp.Compare(bPos, aPos)
-	})
-
-	return string(sortedRunes)
+	return rearrProg.String(), totalDist
 }
 
 func cmdToPos(cmd rune) int {
