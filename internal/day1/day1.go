@@ -103,16 +103,9 @@ func moveIdInLinkedListIfNeeded(idCnt *IdCnt) (newRoot *IdCnt) {
 	// id has just had its count incremented
 	// we need to check if it needs to move up the list
 
-	// TODO: may not need this
-	if idCnt.Next == nil {
-		// it is already at the top
-		return
-	}
-
 	targetToLeft := idCnt.Next
 	targetToRight := idCnt.Prev
 
-	// TODO: check off by oen here
 	for targetToLeft != nil {
 		if targetToLeft.Count >= idCnt.Count {
 			// we've found our target spot
