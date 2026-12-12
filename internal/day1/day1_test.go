@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,10 +19,17 @@ func TestDay1_Real(t *testing.T) {
 	ids, err := toIdStr(string(input))
 	require.NoError(t, err)
 
-	res, err := Day1(ids)
+	res, err := Day1Part1(ids)
 	require.NoError(t, err)
 
-	fmt.Printf("Result: %d\n", res)
+	fmt.Printf("Part 1 Result: %d\n", res)
+	require.Equal(t, res, 609261609)
+
+	res2, err := Day1Part2(ids)
+	require.NoError(t, err)
+
+	fmt.Printf("Part 2 Result: %d\n", res2)
+	require.Equal(t, res2, 136550880)
 }
 
 func TestDay1_Sample(t *testing.T) {
@@ -51,10 +59,15 @@ func TestDay1_Sample(t *testing.T) {
 	ids, err := toIdStr(input)
 	require.NoError(t, err)
 
-	res, err := Day1(ids)
+	res, err := Day1Part1(ids)
 	require.NoError(t, err)
 
 	require.Equal(t, 186276, res)
+
+	res2, err := Day1Part2(ids)
+	require.NoError(t, err)
+
+	require.Equal(t, 193050, res2)
 }
 
 func toIdStr(idLst string) ([]int, error) {
@@ -94,4 +107,64 @@ func TestSortIdByCntWithNil(t *testing.T) {
 
 	require.NotNil(t, ids[0])
 	require.Nil(t, ids[1])
+}
+
+func TestMoveIdInLinkedList(t *testing.T) {
+
+	id1 := &IdCnt{
+		Id:    1,
+		Count: 10,
+	}
+	id2 := &IdCnt{
+		Id:    2,
+		Count: 5,
+	}
+	id3 := &IdCnt{
+		Id:    3,
+		Count: 7,
+	}
+
+	id1.Prev = id2
+	id2.Next = id1
+	id2.Prev = id3
+	id3.Next = id2
+
+	moveIdInLinkedListIfNeeded(id3)
+
+	assert.Nil(t, id1.Next)
+	assert.Equal(t, id1.Prev, id3)
+	assert.Equal(t, id3.Next, id1)
+	assert.Equal(t, id3.Prev, id2)
+	assert.Equal(t, id2.Next, id3)
+	assert.Nil(t, id2.Prev)
+}
+
+func TestMoveIdInLinkedListAtTop(t *testing.T) {
+
+	id1 := &IdCnt{
+		Id:    1,
+		Count: 10,
+	}
+	id2 := &IdCnt{
+		Id:    2,
+		Count: 5,
+	}
+	id3 := &IdCnt{
+		Id:    3,
+		Count: 15,
+	}
+
+	id1.Prev = id2
+	id2.Next = id1
+	id2.Prev = id3
+	id3.Next = id2
+
+	moveIdInLinkedListIfNeeded(id3)
+
+	assert.Nil(t, id3.Next)
+	assert.Equal(t, id3.Prev, id1)
+	assert.Equal(t, id1.Next, id3)
+	assert.Equal(t, id1.Prev, id2)
+	assert.Equal(t, id2.Next, id1)
+	assert.Nil(t, id2.Prev)
 }

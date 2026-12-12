@@ -4,19 +4,22 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"slices"
 )
 
 type IdCnt struct {
 	Id    int
 	Count int
+
+	// creates a double linked list with the Count order
+	Next *IdCnt
+	Prev *IdCnt
 }
 
-func Day1(ids []int) (int, error) {
-
+func constructLinkedList(ids []int) (*IdCnt, *IdCnt) {
 	idCnts := make(map[int]*IdCnt, len(ids)/2)
 
-	topIds := []*IdCnt{nil, nil, nil}
+	var root *IdCnt
+	var top *IdCnt
 
 	for _, id := range ids {
 		// count the id if not exists
@@ -25,44 +28,131 @@ func Day1(ids []int) (int, error) {
 			idCnt = &IdCnt{
 				Id:    id,
 				Count: 1,
+				Next:  root,
+				Prev:  nil,
 			}
+
+			// set prev ptr for prev root
+			if root != nil {
+				root.Prev = idCnt
+			}
+
+			// set new root
+			root = idCnt
 			idCnts[id] = idCnt
 		} else {
 			idCnt.Count += 1
-		}
 
-		// keep track of top 3 ids
-		// ensure that we dont have the same id in there twice
-		// keep them in order of count
-
-		// id already in the top
-		if slices.Contains(topIds, idCnt) {
-			// just reorder as needed
-			slices.SortFunc(topIds, sortIdByCnt)
-		} else {
-			for idx := 2; idx >= 0; idx-- {
-				topId := topIds[idx]
-				if topId == nil || idCnt.Count > topId.Count {
-					topIds[idx] = idCnt
-					break
-				}
+			if newRoot := moveIdInLinkedListIfNeeded(idCnt); newRoot != nil {
+				root = newRoot
 			}
 		}
 
-	}
-
-	// check if any nil
-	for _, topId := range topIds {
-		if topId == nil {
-			return 0, errors.New("topId with nil value")
+		// update top value
+		if idCnt.Next == nil {
+			top = idCnt
 		}
 	}
 
-	fmt.Printf("%d %d %d\n", topIds[0].Id, topIds[1].Id, topIds[2].Id)
+	return top, root
+}
 
-	res := topIds[0].Id * topIds[1].Id * topIds[2].Id
+func Day1Part1(ids []int) (int, error) {
+	// calculate top 3 values
+
+	top, _ := constructLinkedList(ids)
+
+	target := top
+	res := 1
+	for range 3 {
+		if target == nil {
+			return 0, errors.New("target cannot be nil")
+		}
+		fmt.Printf("%d ", target.Id)
+		res *= target.Id
+
+		target = target.Prev
+	}
+	fmt.Printf("\n")
 
 	return res, nil
+}
+
+func Day1Part2(ids []int) (int, error) {
+	// calculate bottom 3 values
+
+	_, root := constructLinkedList(ids)
+
+	target := root
+	res := 1
+	for range 3 {
+		if target == nil {
+			return 0, errors.New("target cannot be nil")
+		}
+		fmt.Printf("%d ", target.Id)
+		res *= target.Id
+
+		target = target.Next
+	}
+	fmt.Printf("\n")
+
+	return res, nil
+}
+
+func moveIdInLinkedListIfNeeded(idCnt *IdCnt) (newRoot *IdCnt) {
+	// id has just had its count incremented
+	// we need to check if it needs to move up the list
+
+	// TODO: may not need this
+	if idCnt.Next == nil {
+		// it is already at the top
+		return
+	}
+
+	targetToLeft := idCnt.Next
+	targetToRight := idCnt.Prev
+
+	// TODO: check off by oen here
+	for targetToLeft != nil {
+		if targetToLeft.Count >= idCnt.Count {
+			// we've found our target spot
+			break
+		}
+
+		targetToRight = targetToLeft
+		targetToLeft = targetToLeft.Next
+	}
+
+	if targetToLeft == idCnt.Next {
+		// nothing to do, already in place
+		return
+	}
+
+	// move the node to the left of target
+
+	// take idCnt out of its current pos
+	if idCnt.Next != nil {
+		idCnt.Next.Prev = idCnt.Prev
+	}
+	if idCnt.Prev != nil {
+		idCnt.Prev.Next = idCnt.Next
+	} else {
+		// idCnt is currently root
+		newRoot = idCnt.Next
+	}
+
+	// slot to the left of targetToLeft
+	idCnt.Next = targetToLeft
+	idCnt.Prev = targetToRight
+
+	if targetToLeft != nil {
+		targetToLeft.Prev = idCnt
+	}
+	if targetToRight != nil {
+		targetToRight.Next = idCnt
+	}
+
+	return
 }
 
 func sortIdByCnt(a, b *IdCnt) int {
@@ -75,8 +165,15 @@ func sortIdByCnt(a, b *IdCnt) int {
 	return cmp.Compare(b.Count, a.Count)
 }
 
-func printIds(ids map[int]*IdCnt) {
-	for _, id := range ids {
-		fmt.Printf("%d: %d\n", id.Id, id.Count)
+func printLinkedList(root *IdCnt) {
+
+	fmt.Printf("list: ")
+	target := root
+	for target != nil {
+		fmt.Printf("%d: %d, ", target.Id, target.Count)
+
+		target = target.Prev
 	}
+
+	fmt.Printf("\n")
 }
