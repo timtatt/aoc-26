@@ -18,8 +18,14 @@ func TestDay3Part1_Input(t *testing.T) {
 	res, err := Day3Part1(string(input))
 	require.NoError(t, err)
 
-	fmt.Printf("Result: %d\n", res)
+	fmt.Printf("Part 1 Result: %d\n", res)
 	assert.Equal(t, 334, res)
+
+	res2, err := Day3Part2(string(input))
+	require.NoError(t, err)
+
+	fmt.Printf("Part 2 Result: %d\n", res2)
+	assert.Equal(t, 1620, res2)
 
 }
 
@@ -186,4 +192,106 @@ func TestHasTree(t *testing.T) {
 func TestGetGridLen(t *testing.T) {
 	assert.Equal(t, getGridSize("######\n"), 6)
 	assert.Equal(t, getGridSize("#...#\n"), 5)
+}
+
+func TestDay3Part2_Sample(t *testing.T) {
+	cases := []struct {
+		input    string
+		expected int
+	}{
+		{
+			input: `
+#...#
+.....
+.....
+.....
+#...#`,
+			expected: 1,
+		},
+		{
+			input: `
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....`,
+			expected: 1,
+		},
+		{
+			input: `
+..#..
+.....
+#...#
+.....
+..#..`,
+			expected: 1,
+		},
+		{
+			input: `
+.#...
+....#
+.....
+#....
+...#.`,
+			expected: 1,
+		},
+		{
+			input: `
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#`,
+			expected: 6,
+		},
+		{
+			input: `
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..`,
+			expected: 6,
+		},
+		{
+			input: `
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+`,
+			expected: 5,
+		},
+		{
+			input: `
+#######
+#######
+#######
+#######
+#######
+#######
+#######`,
+			expected: 196,
+		},
+	}
+
+	for _, tc := range cases {
+		testName := strings.ReplaceAll(tc.input, "\n", "")
+		t.Run(testName, func(t *testing.T) {
+
+			res, err := Day3Part2(tc.input)
+			require.NoError(t, err)
+
+			assert.Equal(t, tc.expected, res)
+
+		})
+	}
+
 }

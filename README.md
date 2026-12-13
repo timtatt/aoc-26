@@ -17,3 +17,13 @@ As I counted each item, I would use the map to lookup its struct. The struct's c
 I could tell initially this was going to be a mod operation of some kind. Part 1 was quite simple to implement.
 
 For Part 2, it took a hot min for me to recognise that the pattern was very simple. I started with a solution which just applied a sort to the program based on the cmd indexes. I then reconsidered as it would be much more efficient and simpler to do a full pass of the commands - counting each one. I then recreated the program based on those counts. Took my solution from O(n log n) to O(n)
+
+## Day 3
+
+I started this first with the converting the string to a two-dimensional array. Halfway through that implementation, I realised I could drop a whole pass over th e list by reading the string indexes directly. I established the hasTree method as a quick helper
+
+Then I got to the meat, of the checking tree square functionality. Pretty quickly I noticed that I didn't need to check in all directions for each point, I only needed to check to the bottom right of each point i.e checking for squares where it was the top-left-most point. This reduced quite a bit of complexity in the solution. With my `hasTree` method, I made short work of it. For part 1, I was also able to add an optimisation for doing the smallest search based on the remaining cols/rows.
+
+For part 2, I was able to reuse most of the existing functionality; just had to reimplement the grid checking. The search now needed to be much more broad, checking the rows and cols to the bottom right of the chosen point. This added more searching, but the broad idea was the same.
+
+After finding the first point, I just needed to determine the delta x/y to calculate the bottom-left and bottom-right points of the square. Ended up passing the tests for it first go
