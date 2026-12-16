@@ -27,3 +27,10 @@ Then I got to the meat, of the checking tree square functionality. Pretty quickl
 For part 2, I was able to reuse most of the existing functionality; just had to reimplement the grid checking. The search now needed to be much more broad, checking the rows and cols to the bottom right of the chosen point. This added more searching, but the broad idea was the same.
 
 After finding the first point, I just needed to determine the delta x/y to calculate the bottom-left and bottom-right points of the square. Ended up passing the tests for it first go
+
+## Day 4
+
+Took me a couple goes to get this one right. I ended up getting caught up by a couple bugs.
+
+1. When checking the sequences, I was updating the wildcards in place with their new constraints. After I'd updated the sequences, I needed to reset this assumption of the wildcards
+2. I'd made an assumption that if the sequence differed, we could add all the chars to the current seq. In reality we just needed to add chars until we found a wildcard or char equal to start of sequence which took my answers from 8328 -> 7999 -> 7971
