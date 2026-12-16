@@ -5,6 +5,13 @@ import (
 	"strings"
 )
 
+func Day4Part2(input string) int {
+	barcode := strings.ReplaceAll(input, "\n", "")
+	total := len(fixBarcode(barcode))
+
+	return total
+
+}
 func Day4Part1(input string) int {
 	total := 0
 	for barcode := range strings.SplitSeq(input, "\n") {

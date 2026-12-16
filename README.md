@@ -34,3 +34,5 @@ Took me a couple goes to get this one right. I ended up getting caught up by a c
 
 1. When checking the sequences, I was updating the wildcards in place with their new constraints. After I'd updated the sequences, I needed to reset this assumption of the wildcards
 2. I'd made an assumption that if the sequence differed, we could add all the chars to the current seq. In reality we just needed to add chars until we found a wildcard or char equal to start of sequence which took my answers from 8328 -> 7999 -> 7971
+
+Part 2 was a piece of piss, just removing the newline chars and plugging into the same func

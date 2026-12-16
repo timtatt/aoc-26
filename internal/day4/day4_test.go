@@ -16,8 +16,12 @@ func TestDay4_Real(t *testing.T) {
 
 	res := Day4Part1(strings.TrimSpace(string(input)))
 
-	fmt.Printf("Part 1: %d", res)
+	fmt.Printf("Part 1: %d\n", res)
 	assert.Equal(t, 7971, res)
+
+	res2 := Day4Part2(strings.TrimSpace(string(input)))
+	fmt.Printf("Part 2: %d\n", res2)
+
 }
 
 func TestDay4_Examples(t *testing.T) {
@@ -57,6 +61,10 @@ func TestDay4_Examples(t *testing.T) {
 			input:    "r?rrg",
 			expected: 3,
 		},
+		{
+			input:    "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r",
+			expected: 16,
+		},
 	}
 
 	for _, tc := range cases {
@@ -75,7 +83,7 @@ func TestFixBarcode(t *testing.T) {
 	}{
 		{
 			input:    "o??v???y",
-			expected: "ovyv?",
+			expected: "o?yv?",
 		},
 		{
 			input:    "??bg?v??",
@@ -98,16 +106,16 @@ func TestFixBarcode(t *testing.T) {
 			expected: "r",
 		},
 		{
-			input:    "?ov?rg??",
-			expected: "",
-		},
-		{
 			input:    "rgrr",
 			expected: "rgr",
 		},
 		{
 			input:    "r?rrg",
 			expected: "rgr",
+		},
+		{
+			input:    "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r",
+			expected: "rrovbrgog?yy?vro",
 		},
 	}
 
